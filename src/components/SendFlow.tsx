@@ -8,6 +8,8 @@ import type { Featured } from '@/lib/featured';
 import type { Quote } from '@/lib/quotes';
 import { getTMDBImageUrl, type Movie } from '@/lib/tmdb';
 import ClipPicker from './ClipPicker';
+import DeleteLinkCard from './DeleteLinkCard';
+import FeelingPicker from './FeelingPicker';
 import LinePicker from './LinePicker';
 import MoviePicker from './MoviePicker';
 import NoteForm, { type Note } from './NoteForm';
@@ -16,6 +18,7 @@ import SiteFooter from './SiteFooter';
 import SiteHeader from './SiteHeader';
 import StillPicker from './StillPicker';
 import SubtitleFrame from './SubtitleFrame';
+import StoryButton from './StoryButton';
 import { Button, buttonStyles } from './ui/Button';
 
 const STEPS = ['movie', 'line', 'scene', 'note'] as const;
@@ -33,6 +36,7 @@ export default function SendFlow({ featured }: { featured: Featured }) {
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
+  const [deleteKey, setDeleteKey] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   // Each step is a history entry, so the phone's back button goes back one step
@@ -74,7 +78,8 @@ export default function SendFlow({ featured }: { featured: Featured }) {
     setStep('movie');
   };
 
-  const chooseMovie = (next: Movie) => {
+  /** With a line already chosen, the line step is skipped. */
+  const chooseMovie = (next: Movie, line?: Quote) => {
     if (slug) setNote(EMPTY_NOTE);
     if (slug || next.id !== movie?.id) {
       setQuote(null);
@@ -84,7 +89,11 @@ export default function SendFlow({ featured }: { featured: Featured }) {
     setSlug(null);
     setError(null);
     setMovie(next);
-    go('line');
+    if (line) {
+      setQuote(line);
+      setClip(null);
+    }
+    go(line ? 'scene' : 'line');
   };
 
   const send = async () => {
@@ -109,6 +118,7 @@ export default function SendFlow({ featured }: { featured: Featured }) {
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error ?? "Your letter wasn't sent. Try again.");
       setSlug(data.slug);
+      setDeleteKey(data.delete_key);
       go('sent');
     } catch (caught) {
       setError(caught instanceof TypeError ? "You seem to be offline. Your letter wasn't sent." : (caught as Error).message);
@@ -118,7 +128,7 @@ export default function SendFlow({ featured }: { featured: Featured }) {
   };
 
   if (current === 'movie' || !movie) {
-    const { hero, movies } = featured;
+    const { hero, movies, feelings } = featured;
     return (
       <>
         <SiteHeader onHome={startOver} />
@@ -141,7 +151,9 @@ export default function SendFlow({ featured }: { featured: Featured }) {
               />
             )}
           </div>
-          <MoviePicker featured={movies} onSelect={chooseMovie} />
+          <MoviePicker featured={movies} onSelect={(next) => chooseMovie(next)}>
+            {feelings.length > 0 && <FeelingPicker feelings={feelings} onSelect={chooseMovie} />}
+          </MoviePicker>
         </main>
         <SiteFooter />
       </>
@@ -174,6 +186,8 @@ export default function SendFlow({ featured }: { featured: Featured }) {
             <ShareButton className="sm:flex-1" path={`/entry/${slug}`} title="A movie line for you">Share the letter</ShareButton>
             <Link href={`/entry/${slug}`} className={buttonStyles('outline', 'sm:flex-1')}>Open the letter</Link>
           </div>
+          {slug && <StoryButton className="w-full" slug={slug} />}
+          {slug && deleteKey && <DeleteLinkCard slug={slug} deleteKey={deleteKey} />}
           <Button variant="ghost" onClick={startOver}>Send another</Button>
         </main>
       </>

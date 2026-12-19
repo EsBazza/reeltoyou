@@ -57,7 +57,7 @@ export default function NoteForm({ id, note, error, disabled, onChange, onSubmit
         <p id="dedication-count" className="text-right text-sm text-muted">{note.dedication.length} of 200</p>
       </div>
       {error && <p role="alert" className="rounded-xl border border-accent p-4 text-base text-accent">{error}</p>}
-      <p className="text-base text-muted">This letter will be public, and it can&apos;t be edited or taken back.</p>
+      <p className="text-base text-muted">This letter will be public, and it can&apos;t be edited. You&apos;ll get a private link to delete it.</p>
     </form>
   );
 }

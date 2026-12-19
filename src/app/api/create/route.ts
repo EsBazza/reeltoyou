@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { nanoid } from 'nanoid';
 import { z } from 'zod';
+import { hashDeleteKey } from '@/lib/delete-key';
 import { insertEntry } from '@/lib/entries';
 import { getCuratedQuotes } from '@/lib/quotes';
 import { allowRequest } from '@/lib/ratelimit';
@@ -67,6 +68,7 @@ export async function POST(request: NextRequest) {
     if (!movie) return badRequest('Movie not found');
 
     const slug = nanoid(8);
+    const deleteKey = nanoid(24);
     await insertEntry({
       slug,
       recipient_name: recipient,
@@ -80,9 +82,10 @@ export async function POST(request: NextRequest) {
       backdrop_url: getTMDBImageUrl(await pickStill(movie, data.still_path), 'w780'),
       gif_url: data.gif_url || null,
       has_sound: Boolean(data.gif_url && data.has_sound),
+      delete_key_hash: hashDeleteKey(deleteKey),
     });
 
-    return NextResponse.json({ slug });
+    return NextResponse.json({ slug, delete_key: deleteKey });
   } catch (error) {
     console.error('Create API Error:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

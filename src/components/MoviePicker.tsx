@@ -9,11 +9,13 @@ import { Input } from './ui/Input';
 interface MoviePickerProps {
   featured: Movie[];
   onSelect: (movie: Movie) => void;
+  /** Shown under the search box until someone searches */
+  children?: React.ReactNode;
 }
 
 const GRID = 'grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 md:grid-cols-6';
 
-export default function MoviePicker({ featured, onSelect }: MoviePickerProps) {
+export default function MoviePicker({ featured, onSelect, children }: MoviePickerProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Movie[]>([]);
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
@@ -52,7 +54,7 @@ export default function MoviePicker({ featured, onSelect }: MoviePickerProps) {
   const movies = isSearching ? results : featured;
 
   return (
-    <section aria-label="Choose a movie" className="space-y-6">
+    <section aria-label="Choose a movie" className="space-y-10">
       <div className="max-w-xl space-y-2">
         <label htmlFor="movie-search" className="block text-base font-semibold">Which movie says it best?</label>
         <div className="relative">
@@ -69,6 +71,8 @@ export default function MoviePicker({ featured, onSelect }: MoviePickerProps) {
           />
         </div>
       </div>
+
+      {!isSearching && children}
 
       <div aria-busy={status === 'loading'} className="min-h-40">
         <p role="status" className="text-base text-muted">

@@ -88,7 +88,12 @@ export function parseQuotes(wikitext: string): WikiQuote[] {
     found.push({ text, character: character.slice(0, 50), points: score(text, isMonologue, isBold), order: found.length });
   };
 
-  for (const line of wikitext.split('\n')) {
+  // References and links hold colons, which would look like "Speaker: line" below
+  const simplified = wikitext
+    .replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/gi, '')
+    .replace(/\[\[(?:[^[\]|]*\|)?([^[\]|]*)\]\]/g, '$1');
+
+  for (const line of simplified.split('\n')) {
     const heading = line.match(/^(={2,4})\s*(.*?)\s*\1\s*$/);
     if (heading) {
       section = cleanWikitext(heading[2]);

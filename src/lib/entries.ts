@@ -54,17 +54,18 @@ export interface NewEntry {
   backdrop_url: string | null;
   gif_url: string | null;
   has_sound: boolean;
+  delete_key_hash: string;
 }
 
 export async function insertEntry(entry: NewEntry): Promise<void> {
   await getDb().query(
     `insert into entries (slug, recipient_name, recipient_name_key, movie_title, tmdb_id,
-       quote_text, character_name, dedication, poster_url, backdrop_url, gif_url, has_sound)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+       quote_text, character_name, dedication, poster_url, backdrop_url, gif_url, has_sound, delete_key_hash)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
     [
       entry.slug, entry.recipient_name, entry.recipient_name_key, entry.movie_title, entry.tmdb_id,
       entry.quote_text, entry.character_name, entry.dedication, entry.poster_url,
-      entry.backdrop_url, entry.gif_url, entry.has_sound,
+      entry.backdrop_url, entry.gif_url, entry.has_sound, entry.delete_key_hash,
     ]
   );
 }
@@ -85,4 +86,24 @@ export async function reportEntry(slug: string, reporterHash: string): Promise<v
      where e.id = r.entry_id`,
     [slug, reporterHash, REPORTS_TO_HIDE]
   );
+}
+
+/** Hides an entry at once for the person it is about, and keeps a record so it can be reviewed. */
+export async function hideForSubject(slug: string, reporterHash: string): Promise<void> {
+  await getDb().query(
+    `with request as (
+       insert into reports (entry_id, reporter_hash, kind)
+       select id, $2, 'about_me' from entries where slug = $1
+       on conflict (entry_id, reporter_hash) do update set kind = excluded.kind
+       returning entry_id
+     )
+     update entries e set is_hidden = true from request r where e.id = r.entry_id`,
+    [slug, reporterHash]
+  );
+}
+
+/** False when the key doesn't match. Works on hidden entries too. */
+export async function deleteEntry(slug: string, deleteKeyHash: string): Promise<boolean> {
+  const { rowCount } = await getDb().query('delete from entries where slug = $1 and delete_key_hash = $2', [slug, deleteKeyHash]);
+  return rowCount === 1;
 }

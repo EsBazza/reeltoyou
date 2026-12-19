@@ -23,8 +23,8 @@ ever addressed to that name, newest first, infinite scroll — like a public
 guestbook indexed by name. This is the core inspiration (a "time capsule"
 model similar to sendthesong.xyz, where you select a song and write a message for someone, and search by name reveals messages written with that person in mind).
 
-**This is a permanent, publicly searchable system — there is no
-self-destruct.** That has real implications for moderation (see §7).
+**This is a publicly searchable system, and letters never expire.** Only the
+sender's private delete link, or a request from the person named, removes one. That has real implications for moderation (see §7).
 
 ---
 
@@ -105,6 +105,7 @@ moderation fields.
 |---|---|---|
 | `/` | — | create flow: movie → line → scene → recipient name and dedication |
 | `/name` | — | search for a name |
+| `/entry/[slug]/delete#key` | — | the sender's private delete page; the key never reaches the server in the URL |
 | `/name/[name]` | — | paginated feed of entries where `recipient_name_key` matches |
 | `/entry/[slug]` | — | direct view of a single entry (the share link) |
 | `/api/search?q=` | GET | TMDb proxy |
@@ -113,7 +114,9 @@ moderation fields.
 | `/api/clips?kind=line\|scenes&q=` | GET | KLIPY proxy |
 | `/api/create` | POST | rate-limited, profanity-checked, sanitized → inserts into `entries`, returns `slug` |
 | `/api/entries?name=&cursor=` | GET | keyset-paginated feed for `/name/[name]` |
-| `/api/report` | POST | counts one report per person on a slug; auto-sets `is_hidden = true` past a threshold (e.g. 3) |
+| `/api/report` | POST | `kind: abuse` counts one report per person and hides at 3; `kind: about_me` hides at once (3 a day per person) |
+| `/api/delete` | POST | deletes a letter when the key's SHA-256 matches `delete_key_hash` |
+| `/api/story?slug=` | GET | 1080×1920 image for Stories, without the note |
 
 **Pagination:** use keyset pagination on `(created_at, id)`, not
 `OFFSET`/`LIMIT` — pass the last row's `created_at` + `id` as the cursor for
@@ -152,9 +155,13 @@ from the start rather than retrofitting it:
   (already in the schema above). `/api/report` increments the count and
   flips `is_hidden` to `true` once it crosses a small threshold (e.g. 3) —
   good enough for an MVP without a moderation dashboard.
+- **Review**: `npm run letters` lists hidden letters, and can restore or
+  delete them. Check it now and then, since "about me" requests aren't verified.
+- **Filipino words**: the Tagalog and Bisaya list is in `src/lib/validation.ts`.
+- **Search engines**: letters and name pages send `X-Robots-Tag: noindex`.
 - **On-page disclosure**: the create flow and the name-search page should
-  both make it clear, in plain language, that entries are public and
-  permanent, and that anyone can search any name. Don't bury this in a
+  both make it clear, in plain language, that entries are public, and that
+  anyone can search any name. Don't bury this in a
   terms-of-service page nobody reads.
 - **No IP storage** — for rate limiting, hash the IP server-side
   (SHA-256 HMAC with `IP_HASH_SALT`) before using it as a counter key.

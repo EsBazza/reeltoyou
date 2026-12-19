@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
-    "quotes:fill": "node --env-file-if-exists=.env.local scripts/fill-quotes.mjs"
+    "quotes:fill": "node --env-file-if-exists=.env.local scripts/fill-quotes.mjs",
+    "letters": "node --env-file-if-exists=.env.local scripts/letters.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -37,6 +40,8 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

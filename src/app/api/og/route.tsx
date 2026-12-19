@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { getEntryBySlug } from '@/lib/entries';
+import { getImageFonts } from '@/lib/image-fonts';
 
 const SIZE = { width: 1200, height: 630 };
 const MAX_QUOTE = 120;
@@ -9,17 +10,18 @@ export async function GET(request: Request) {
   if (!slug) return new Response('Slug is required', { status: 400 });
 
   try {
-    const entry = await getEntryBySlug(slug);
+    const [entry, fonts] = await Promise.all([getEntryBySlug(slug), getImageFonts()]);
+    const options = { ...SIZE, fonts };
 
     if (!entry) {
       return new ImageResponse(
         (
-          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#000', color: '#fff' }}>
-            <div style={{ fontSize: 80 }}>Reel To You</div>
+          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#000', color: '#fff', fontFamily: 'Figtree' }}>
+            <div style={{ fontFamily: 'Gloock', fontSize: 80 }}>Reel To You</div>
             <div style={{ fontSize: 34, marginTop: 20, color: '#ffe27a' }}>Say it with a movie line</div>
           </div>
         ),
-        SIZE
+        options
       );
     }
 
@@ -28,7 +30,7 @@ export async function GET(request: Request) {
 
     return new ImageResponse(
       (
-        <div style={{ width: '100%', height: '100%', display: 'flex', background: '#000', color: '#fff' }}>
+        <div style={{ width: '100%', height: '100%', display: 'flex', background: '#000', color: '#fff', fontFamily: 'Figtree' }}>
           {still && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img src={still} alt="" width={1200} height={630} style={{ position: 'absolute', top: 0, left: 0, objectFit: entry.backdrop_url ? 'cover' : 'contain' }} />
@@ -40,7 +42,7 @@ export async function GET(request: Request) {
           </div>
         </div>
       ),
-      SIZE
+      options
     );
   } catch (error) {
     console.error('OG Image Generation Error:', error);

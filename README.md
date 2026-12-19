@@ -1,7 +1,8 @@
 # Reel To You
 
 A time capsule of movie quotes. Pick a movie, a line and a clip, write a short note, and address it to a
-name. Anyone can search a name and read every letter sent to it. Letters are public and permanent.
+name. Anyone can search a name and read every letter sent to it. Letters are public; senders get a private
+link to delete theirs.
 
 Live at https://reeltoyou.vercel.app. The full spec is in
 [REELANON_V3_PROJECT_CONTEXT.md](REELANON_V3_PROJECT_CONTEXT.md).
@@ -18,6 +19,13 @@ Live at https://reeltoyou.vercel.app. The full spec is in
 4. Optional: `npm run quotes:fill -- 200` saves Wikiquote lines for the 200 most-voted movies. Needs Node 22.18
    or newer. It slows down when Wikiquote asks, and can be stopped and run again.
 5. `npm run dev`, then open http://localhost:3000.
+
+## Checks and upkeep
+
+- `npm run lint` and `npm test`. The database tests need `TEST_DATABASE_URL`, a throwaway database with the
+  migrations applied. GitHub runs all of it on every pull request.
+- `npm run letters` lists hidden letters, and can restore or delete them.
+- GitHub checks the live site every hour and emails you if it is down.
 
 ## Where things are
 

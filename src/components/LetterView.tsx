@@ -6,6 +6,7 @@ import { MailOpen, Volume2 } from 'lucide-react';
 import type { Entry } from '@/lib/types';
 import ReportButton from './ReportButton';
 import ShareButton from './ShareButton';
+import StoryButton from './StoryButton';
 import SiteFooter from './SiteFooter';
 import SiteHeader from './SiteHeader';
 import SubtitleFrame from './SubtitleFrame';
@@ -63,6 +64,7 @@ export default function LetterView({ entry }: { entry: Entry }) {
         </article>
         <div className="flex flex-col gap-3 sm:flex-row">
           <ShareButton className="sm:flex-1" path={`/entry/${entry.slug}`} title={`A movie line for ${entry.recipient_name}`}>Share</ShareButton>
+          <StoryButton className="sm:flex-1" slug={entry.slug} />
           <Link href="/" className={buttonStyles('outline', 'sm:flex-1')}>Send one yourself</Link>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">

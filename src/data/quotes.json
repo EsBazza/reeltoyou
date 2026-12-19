@@ -5,11 +5,13 @@
     "quotes": [
       {
         "text": "The best love is the kind that awakens the soul and makes us reach for more, that plants a fire in our hearts and brings peace to our minds. And that's what you've given me.",
-        "character": "Noah"
+        "character": "Noah",
+        "feeling": "Thank you"
       },
       {
         "text": "I love you. I am who I am because of you. You are every reason, every hope, and every dream I've ever had.",
-        "character": "Noah"
+        "character": "Noah",
+        "feeling": "I love you"
       },
       {
         "text": "I want all of you, forever, you and me, every day.",
@@ -45,7 +47,8 @@
       },
       {
         "text": "I love you. Most ardently.",
-        "character": "Mr. Darcy"
+        "character": "Mr. Darcy",
+        "feeling": "I love you"
       },
       {
         "text": "You must know... surely, you must know, it was all for you.",
@@ -63,11 +66,13 @@
       },
       {
         "text": "I'm not a smart man, but I know what love is.",
-        "character": "Forrest Gump"
+        "character": "Forrest Gump",
+        "feeling": "I like you"
       },
       {
         "text": "My mama always said you've got to put the past behind you before you can move on.",
-        "character": "Forrest Gump"
+        "character": "Forrest Gump",
+        "feeling": "Hang in there"
       }
     ]
   },
@@ -81,11 +86,13 @@
       },
       {
         "text": "Winning that ticket, Rose, was the best thing that ever happened to me. It brought me to you.",
-        "character": "Jack Dawson"
+        "character": "Jack Dawson",
+        "feeling": "Thank you"
       },
       {
         "text": "Promise me you'll survive. That you won't give up, no matter what happens, no matter how hopeless.",
-        "character": "Jack Dawson"
+        "character": "Jack Dawson",
+        "feeling": "Hang in there"
       }
     ]
   },
@@ -103,7 +110,8 @@
       },
       {
         "text": "We'll always have Paris.",
-        "character": "Rick Blaine"
+        "character": "Rick Blaine",
+        "feeling": "I miss you"
       }
     ]
   },
@@ -113,7 +121,8 @@
     "quotes": [
       {
         "text": "When you realize you want to spend the rest of your life with somebody, you want the rest of your life to start as soon as possible.",
-        "character": "Harry Burns"
+        "character": "Harry Burns",
+        "feeling": "I love you"
       },
       {
         "text": "I love that you get cold when it's 71 degrees out. I love that it takes you an hour and a half to order a sandwich.",
@@ -157,7 +166,8 @@
       },
       {
         "text": "Fear can hold you prisoner. Hope can set you free.",
-        "character": "Red"
+        "character": "Red",
+        "feeling": "Hang in there"
       }
     ]
   },
@@ -203,7 +213,8 @@
     "quotes": [
       {
         "text": "You mustn't be afraid to dream a little bigger, darling.",
-        "character": "Eames"
+        "character": "Eames",
+        "feeling": "You've got this"
       },
       {
         "text": "An idea is like a virus. Resilient. Highly contagious.",
@@ -221,7 +232,8 @@
     "quotes": [
       {
         "text": "To me, you are perfect.",
-        "character": "Mark"
+        "character": "Mark",
+        "feeling": "I love you"
       },
       {
         "text": "If you look for it, I've got a sneaky feeling you'll find that love actually is all around.",
@@ -239,7 +251,8 @@
     "quotes": [
       {
         "text": "You can erase someone from your mind. Getting them out of your heart is another story.",
-        "character": "Mary"
+        "character": "Mary",
+        "feeling": "I miss you"
       },
       {
         "text": "I'm just a fucked-up girl who's lookin' for my own peace of mind; don't assign me yours.",
@@ -257,11 +270,13 @@
     "quotes": [
       {
         "text": "I hate the way I don't hate you. Not even close, not even a little bit, not even at all.",
-        "character": "Kat Stratford"
+        "character": "Kat Stratford",
+        "feeling": "I like you"
       },
       {
         "text": "Don't let anyone ever make you feel like you don't deserve what you want.",
-        "character": "Patrick Verona"
+        "character": "Patrick Verona",
+        "feeling": "You've got this"
       },
       {
         "text": "You don't always have to be who they want you to be, you know?",
@@ -275,7 +290,8 @@
     "quotes": [
       {
         "text": "I'm just a girl, standing in front of a boy, asking him to love her.",
-        "character": "Anna Scott"
+        "character": "Anna Scott",
+        "feeling": "I like you"
       },
       {
         "text": "I live in Notting Hill. You live in Beverly Hills. Everyone in the world knows who you are.",
@@ -311,11 +327,13 @@
     "quotes": [
       {
         "text": "You complete me.",
-        "character": "Jerry Maguire"
+        "character": "Jerry Maguire",
+        "feeling": "I love you"
       },
       {
         "text": "You had me at hello.",
-        "character": "Dorothy Boyd"
+        "character": "Dorothy Boyd",
+        "feeling": "I like you"
       },
       {
         "text": "Show me the money!",
@@ -329,11 +347,13 @@
     "quotes": [
       {
         "text": "I apologize for the blunt delivery, but as problematical as this fact may be, I am in love... with you.",
-        "character": "Graham"
+        "character": "Graham",
+        "feeling": "I like you"
       },
       {
         "text": "You're supposed to be the leading lady of your own life, for god's sake!",
-        "character": "Arthur Abbott"
+        "character": "Arthur Abbott",
+        "feeling": "You've got this"
       },
       {
         "text": "I've found almost everything ever written about love to be true.",
@@ -383,7 +403,8 @@
     "quotes": [
       {
         "text": "The truth of it is, I've loved you from the first second I met you.",
-        "character": "Charles"
+        "character": "Charles",
+        "feeling": "I like you"
       },
       {
         "text": "I love you. I'm sorry I didn't tell you earlier. But I do.",
@@ -419,7 +440,8 @@
     "quotes": [
       {
         "text": "Nobody puts Baby in a corner.",
-        "character": "Johnny Castle"
+        "character": "Johnny Castle",
+        "feeling": "You've got this"
       },
       {
         "text": "I'm scared of everything. I'm scared of what I saw. I'm scared of what I did, of who I am. And most of all, I'm scared of walking out of this room and never feeling the rest of my whole life the way I feel when I'm with you.",
@@ -441,7 +463,8 @@
       },
       {
         "text": "I just wanted to take another look at you.",
-        "character": "Jackson Maine"
+        "character": "Jackson Maine",
+        "feeling": "I miss you"
       },
       {
         "text": "Look at me. All you gotta do is trust me.",
@@ -463,7 +486,8 @@
       },
       {
         "text": "Come what may, I will love you until my dying day.",
-        "character": "Christian"
+        "character": "Christian",
+        "feeling": "I love you"
       }
     ]
   },
@@ -499,7 +523,8 @@
       },
       {
         "text": "You gave me a forever within the numbered days, and I'm grateful.",
-        "character": "Hazel Grace Lancaster"
+        "character": "Hazel Grace Lancaster",
+        "feeling": "Thank you"
       }
     ]
   },
@@ -509,7 +534,8 @@
     "quotes": [
       {
         "text": "I wish I knew how to quit you.",
-        "character": "Jack Twist"
+        "character": "Jack Twist",
+        "feeling": "I miss you"
       },
       {
         "text": "Tell you what, we coulda had a good life together. A real good life.",
@@ -563,7 +589,8 @@
     "quotes": [
       {
         "text": "Don't ever let somebody tell you you can't do something. You got a dream, you gotta protect it.",
-        "character": "Chris Gardner"
+        "character": "Chris Gardner",
+        "feeling": "You've got this"
       },
       {
         "text": "People can't do somethin' themselves, they wanna tell you you can't do it.",
@@ -589,7 +616,8 @@
       },
       {
         "text": "Failure is not an option.",
-        "character": "Gene Kranz"
+        "character": "Gene Kranz",
+        "feeling": "You've got this"
       }
     ]
   },
@@ -599,11 +627,13 @@
     "quotes": [
       {
         "text": "It's not your fault.",
-        "character": "Sean Maguire"
+        "character": "Sean Maguire",
+        "feeling": "Hang in there"
       },
       {
         "text": "Real loss is only possible when you love something more than you love yourself.",
-        "character": "Sean Maguire"
+        "character": "Sean Maguire",
+        "feeling": "I miss you"
       },
       {
         "text": "I have to go see about a girl.",

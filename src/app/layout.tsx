@@ -3,8 +3,7 @@ import { Figtree, Gloock } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { Toaster } from "react-hot-toast";
-import { Analytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import Telemetry from "@/components/Telemetry";
 
 const figtree = Figtree({ subsets: ["latin", "latin-ext"], variable: "--font-figtree" });
 const gloock = Gloock({ weight: "400", subsets: ["latin", "latin-ext"], variable: "--font-gloock" });
@@ -41,8 +40,7 @@ export default function RootLayout({
             position="bottom-center"
             toastOptions={{ className: '!rounded-full !bg-foreground !text-background !text-base' }}
           />
-          <Analytics />
-          <SpeedInsights />
+          <Telemetry />
         </ThemeProvider>
       </body>
     </html>
