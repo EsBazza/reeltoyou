@@ -79,7 +79,7 @@ export default function EntryForm({
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-serif uppercase tracking-[0.2em] text-gray-400">Your secret message (Optional)</label>
+              <label className="text-[10px] font-serif uppercase tracking-[0.2em] text-gray-400">Your message (Optional)</label>
               <textarea
                 className="w-full bg-paper border-2 border-accent/10 px-4 py-3 text-sm focus:border-accent outline-none transition-all placeholder:text-gray-400 min-h-[120px] resize-none text-foreground rounded-md font-serif italic"
                 placeholder="Write a little something from the heart..."

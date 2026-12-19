@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useDeferredValue } from 'react';
+import { useState, useEffect } from 'react';
 import { Movie } from '@/lib/tmdb';
 import { Search, Heart } from 'lucide-react';
 import { Input } from './ui/Input';
@@ -13,7 +13,6 @@ interface MovieSearchProps {
 
 export default function MovieSearch({ onSelect }: MovieSearchProps) {
   const [query, setQuery] = useState('');
-  const deferredQuery = useDeferredValue(query);
   const [results, setResults] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,31 +36,38 @@ export default function MovieSearch({ onSelect }: MovieSearchProps) {
     onSelect(movie);
   };
 
-  const performSearch = useCallback(async (searchQuery: string) => {
-    if (!searchQuery.trim()) {
+  // Wait for a pause in typing, and drop answers to older searches
+  useEffect(() => {
+    const searchQuery = query.trim();
+    if (!searchQuery) {
       setResults([]);
+      setIsLoading(false);
+      setError(null);
       return;
     }
 
+    const controller = new AbortController();
     setIsLoading(true);
-    setError(null);
+    const timer = setTimeout(async () => {
+      try {
+        setError(null);
+        const response = await fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error('Search failed');
+        setResults(await response.json());
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error('Search error:', err);
+        setResults([]);
+        setError('Failed to search movies.');
+      }
+      if (!controller.signal.aborted) setIsLoading(false);
+    }, 300);
 
-    try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(searchQuery)}`);
-      if (!response.ok) throw new Error('Search failed');
-      const data = await response.json();
-      setResults(data);
-    } catch (err) {
-      console.error('Search error:', err);
-      setError('Failed to search movies.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    performSearch(deferredQuery);
-  }, [deferredQuery, performSearch]);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query]);
 
   return (
     <div className="w-full space-y-8">
@@ -135,7 +141,7 @@ export default function MovieSearch({ onSelect }: MovieSearchProps) {
         </div>
       )}
 
-      {deferredQuery && !isLoading && results.length === 0 && (
+      {query.trim() && !isLoading && !error && results.length === 0 && (
         <div className="text-center py-12 space-y-4">
            <Heart className="mx-auto h-8 w-8 text-accent/10" />
            <p className="text-gray-400 font-mono text-[10px] uppercase tracking-widest">

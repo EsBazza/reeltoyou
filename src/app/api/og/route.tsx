@@ -1,7 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { createClient } from '@/lib/supabase/admin';
-
-export const runtime = 'edge';
+import { getEntryBySlug } from '@/lib/entries';
 
 export async function GET(request: Request) {
   try {
@@ -12,13 +10,9 @@ export async function GET(request: Request) {
       return new Response('Slug is required', { status: 400 });
     }
 
-    const { data: entry, error } = await createClient()
-      .from('entries')
-      .select('movie_title, quote_text, recipient_name, poster_url')
-      .eq('slug', slug)
-      .single();
+    const entry = await getEntryBySlug(slug);
 
-    if (error || !entry) {
+    if (!entry) {
       // Fallback brand image
       return new ImageResponse(
         (
@@ -90,14 +84,14 @@ export async function GET(request: Request) {
               A MOMENT FOR YOU
             </div>
             <div style={{ fontSize: 44, fontStyle: 'italic', marginBottom: 35, lineHeight: 1.3, color: '#3d3a35' }}>
-              &quot;{truncatedQuote}&quot;
+              {`"${truncatedQuote}"`}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <div style={{ fontSize: 28, fontWeight: 'bold', color: '#3d3a35', marginBottom: 8 }}>
                 {entry.movie_title.toUpperCase()}
               </div>
               <div style={{ fontSize: 20, color: '#f5b042', letterSpacing: '0.1em', fontWeight: 'bold' }}>
-                FOR: {entry.recipient_name.toUpperCase()}
+                {`FOR: ${entry.recipient_name.toUpperCase()}`}
               </div>
             </div>
           </div>

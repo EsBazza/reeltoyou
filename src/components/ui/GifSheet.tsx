@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useDeferredValue, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Search, X, Heart } from 'lucide-react';
 import { Input } from './Input';
 import { Skeleton } from './Skeleton';
@@ -20,39 +20,45 @@ interface GifSheetProps {
 
 export function GifSheet({ isOpen, onClose, onSelect, movieTitle }: GifSheetProps) {
   const [query, setQuery] = useState(movieTitle);
-  const deferredQuery = useDeferredValue(query);
   const [clips, setClips] = useState<Clip[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
-  const fetchClips = useCallback(async (searchQuery: string) => {
-    if (!searchQuery.trim()) return;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await fetch(`/api/clips?q=${encodeURIComponent(searchQuery)}`);
-      const data = await response.json();
-      setClips(data);
-    } catch (err) {
-      console.error(err);
-      setError('Could not load clips');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (isOpen) {
-      fetchClips(deferredQuery);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = 'unset';
     };
-  }, [isOpen, deferredQuery, fetchClips]);
+  }, [isOpen]);
+
+  // Wait for a pause in typing, and drop answers to older searches
+  useEffect(() => {
+    const searchQuery = query.trim();
+    if (!isOpen || !searchQuery) return;
+
+    const controller = new AbortController();
+    setIsLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        setError(null);
+        const response = await fetch(`/api/clips?q=${encodeURIComponent(searchQuery)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error('Clip search failed');
+        setClips(await response.json());
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        console.error(err);
+        setError('Could not load clips');
+      }
+      if (!controller.signal.aborted) setIsLoading(false);
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, query]);
 
   if (!isOpen) return null;
 

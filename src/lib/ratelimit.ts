@@ -1,27 +1,37 @@
-import { Redis } from '@upstash/redis';
-import { Ratelimit } from '@upstash/ratelimit';
-import { crypto } from 'next/dist/compiled/@edge-runtime/primitives';
+import { createHmac } from 'node:crypto';
+import type { NextRequest } from 'next/server';
+import { getDb } from './db';
 
-// 1. Initialize Redis client
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
+/** Salted hash, so raw IPs are never stored. The scope keeps hashes from being linked across uses. */
+export function hashIp(request: NextRequest, scope: string): string {
+  const salt = process.env.IP_HASH_SALT;
+  if (!salt) throw new Error('IP_HASH_SALT is not defined');
+  const ip =
+    request.headers.get('x-real-ip') ??
+    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+    '127.0.0.1';
+  return createHmac('sha256', salt).update(`${scope}:${ip}`).digest('hex');
+}
 
-// 2. Create a rate limiter: 3 requests per 10 minutes per IP
-export const createRateLimiter = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(3, '10 m'),
-  analytics: true,
-  prefix: '@upstash/ratelimit/create',
-});
+/** Fixed-window limit. Counts this request and returns false once the window is over the limit. */
+export async function allowRequest(
+  request: NextRequest,
+  action: 'create' | 'report',
+  limit: number,
+  windowSeconds: number
+): Promise<boolean> {
+  const db = getDb();
+  const { rows } = await db.query<{ count: number }>(
+    `insert into rate_limits (key, window_start, count)
+     values ($1, date_bin(make_interval(secs => $2), now(), 'epoch'::timestamptz), 1)
+     on conflict (key, window_start) do update set count = rate_limits.count + 1
+     returning count`,
+    [`${action}:${hashIp(request, action)}`, windowSeconds]
+  );
 
-/**
- * Privacy-safe IP hashing
- */
-export async function hashIp(ip: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(ip + process.env.SUPABASE_SECRET_KEY);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  if (Math.random() < 0.02) {
+    await db.query(`delete from rate_limits where window_start < now() - interval '1 day'`);
+  }
+
+  return rows[0].count <= limit;
 }

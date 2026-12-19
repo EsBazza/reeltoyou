@@ -22,7 +22,15 @@ const mono = JetBrains_Mono({
   variable: "--font-mono",
 });
 
+// Link previews need absolute image URLs
+const baseUrl =
+  process.env.NEXT_PUBLIC_BASE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:3000');
+
 export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
   title: "Reel To You — A time capsule of movie moments",
   description: "Send permanent movie quotes addressed to someone you love.",
 };

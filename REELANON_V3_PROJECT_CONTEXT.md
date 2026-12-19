@@ -33,10 +33,10 @@ self-destruct.** That has real implications for moderation (see §7).
 | Layer | Choice |
 |---|---|
 | Frontend/Backend | Next.js 15, App Router, TypeScript, Tailwind CSS |
-| Database | Supabase (Postgres) — primary, persistent store |
+| Database | Neon (Postgres), through `pg` — primary, persistent store |
 | Movie search/posters | TMDb API |
 | Clips | KLIPY Clips API |
-| Rate limiting | Upstash Redis + `@upstash/ratelimit` |
+| Rate limiting | Fixed-window counters in the `rate_limits` table (Neon) |
 | Curated quotes | Static `data/quotes.json`, bundled with the app |
 | Profanity check | `obscenity` (TypeScript-first, actively maintained) — used server-side on dedication, custom quote text, and recipient name at submit time |
 | Slugs | `nanoid(8)` |
@@ -49,7 +49,11 @@ dependency (curated quotes are static and hand-picked — see the existing
 
 ---
 
-## 3. Database schema (Supabase / Postgres)
+## 3. Database schema (Neon / Postgres)
+
+The schema lives in `db/migrations/`. Run `npm run db:migrate` to apply it.
+The `entries` table looks like this; `reports` (one row per reporter per
+entry) and `rate_limits` sit next to it.
 
 ```sql
 create table entries (
@@ -72,25 +76,11 @@ create table entries (
 create index idx_entries_recipient on entries (recipient_name_key, created_at desc, id desc);
 create index idx_entries_slug on entries (slug);
 
-alter table entries enable row level security;
-
--- Public can read visible entries — required for the name-search feed
--- to work from Server Components without a service key.
-create policy "public read of visible entries"
-  on entries for select
-  using (is_hidden = false);
-
--- No insert/update/delete policy for the anon role.
--- All writes (create, report) go through API routes using the
--- secret/service key, which bypasses RLS. This keeps writes server-only.
 ```
 
-**Supabase API keys:** Supabase is transitioning from `anon` /
-`service_role` keys to `sb_publishable_...` / `sb_secret_...` keys (legacy
-keys are slated for deprecation by end of 2026). If creating a new project,
-use the new naming. Use the publishable key for the server-side read client
-(Server Components, via `@supabase/ssr`) and the secret key only inside API
-routes that write data.
+The browser never talks to the database. Server Components and API routes use
+`src/lib/entries.ts`, which only returns visible entries and leaves out the
+moderation fields.
 
 ---
 
@@ -117,7 +107,7 @@ routes that write data.
 | `/api/clips?q=` | GET | KLIPY proxy |
 | `/api/create` | POST | rate-limited, profanity-checked, sanitized → inserts into `entries`, returns `slug` |
 | `/api/entries?name=&cursor=` | GET | keyset-paginated feed for `/name/[name]` |
-| `/api/report` | POST | increments `report_count` on a slug; auto-sets `is_hidden = true` past a threshold (e.g. 3) |
+| `/api/report` | POST | counts one report per person on a slug; auto-sets `is_hidden = true` past a threshold (e.g. 3) |
 
 **Pagination:** use keyset pagination on `(created_at, id)`, not
 `OFFSET`/`LIMIT` — pass the last row's `created_at` + `id` as the cursor for
@@ -131,18 +121,15 @@ the next page. This stays correct even as new entries are inserted.
 TMDB_ACCESS_TOKEN=
 KLIPY_API_KEY=
 
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SECRET_KEY=
-
-UPSTASH_REDIS_REST_URL=
-UPSTASH_REDIS_REST_TOKEN=
+DATABASE_URL=            # pooled (-pooler host), used by the app
+DATABASE_URL_UNPOOLED=   # direct, used by npm run db:migrate
+IP_HASH_SALT=            # any long random string
 
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
-`SUPABASE_SECRET_KEY` is server-only — never prefix it with `NEXT_PUBLIC_`,
-never reference it from a Client Component.
+The database URLs and `IP_HASH_SALT` are server-only — never prefix them with
+`NEXT_PUBLIC_`.
 
 ---
 
@@ -163,7 +150,7 @@ from the start rather than retrofitting it:
   permanent, and that anyone can search any name. Don't bury this in a
   terms-of-service page nobody reads.
 - **No IP storage** — for rate limiting, hash the IP server-side
-  (e.g. SHA-256 with a server-only salt) before using it as an Upstash key.
+  (SHA-256 HMAC with `IP_HASH_SALT`) before using it as a counter key.
   Never store raw IPs alongside entries.
 - Keep `dedication` and custom `quote_text` short (enforce a max length,
   e.g. 200 characters) — both for UI reasons and to keep content closer to
@@ -176,10 +163,8 @@ from the start rather than retrofitting it:
 1. **Scaffold** — Next.js + Tailwind + TypeScript, env setup, TMDb search
    working with poster results (reuse `lib/tmdb.ts`, `app/api/search/route.ts`,
    `components/MovieSearch.tsx` from the previous build if available).
-2. **Supabase setup** — run the schema + RLS policy above, create
-   `lib/supabase/server.ts` (publishable key, for reads in Server
-   Components) and `lib/supabase/admin.ts` (secret key, for writes in API
-   routes).
+2. **Neon setup** — run `npm run db:migrate`; queries live in
+   `lib/entries.ts`, the connection pool in `lib/db.ts`.
 3. **Quote bank** — `data/quotes.json`, `/api/quotes`, quote selector UI
    with the custom-quote fallback (reuse from previous build).
 4. **Create flow** — dedication field + recipient name input, `/api/create`
@@ -190,7 +175,7 @@ from the start rather than retrofitting it:
 6. **Name search & feeds** — `/api/entries`, `/name/[name]` page with
    keyset-paginated infinite scroll, `/entry/[slug]` direct view page.
 7. **Moderation & rate limiting** — profanity check on submit, `/api/report`
-   + auto-hide, Upstash rate limiting (hashed IP) on `/api/create`.
+   + auto-hide, rate limiting (hashed IP) on `/api/create` and `/api/report`.
 8. **Polish & deploy** — mobile pass (44px touch targets, `next/image`,
    `next/font`), on-page privacy disclosure copy, deploy to Vercel.
 
@@ -207,10 +192,10 @@ it's the full spec. Follow it closely.
 
 Quick summary: a Next.js 15 (App Router, TypeScript, Tailwind) app where
 people anonymously send a movie quote + optional clip + dedication,
-addressed to a name. Entries are permanent and stored in Supabase
+addressed to a name. Entries are permanent and stored in Neon
 (Postgres). Anyone can search a name and see every entry addressed to it,
-paginated. TMDb powers movie search, KLIPY powers clips, Upstash handles
-rate limiting.
+paginated. TMDb powers movie search, KLIPY powers clips, and rate limits
+are counted in Postgres.
 
 RULES:
 - Follow the schema, routes, env vars, and validation rules in

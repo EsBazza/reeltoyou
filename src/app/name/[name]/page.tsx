@@ -7,51 +7,50 @@ import { Calendar, ArrowLeft, Heart, Mail } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import MoviePoster from '@/components/MoviePoster';
+import type { Entry } from '@/lib/types';
 
-interface Entry {
-  id: string;
-  slug: string;
-  recipient_name: string;
-  movie_title: string;
-  quote_text: string;
-  character_name: string;
-  dedication: string;
-  poster_url: string;
-  gif_url: string;
-  created_at: string;
+/** Route params arrive URL-encoded; a stray "%" must not crash the page. */
+function decodeParam(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 export default function NameSearchPage() {
   const params = useParams();
-  const name = params.name as string;
-  const decodedName = decodeURIComponent(name);
+  const name = decodeParam(params.name as string);
 
   const [entries, setEntries] = useState<Entry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [cursor, setCursor] = useState<{ created_at: string; id: string } | null>(null);
+  const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
+  const [hasError, setHasError] = useState(false);
   const observer = useRef<IntersectionObserver | null>(null);
   
   const entryRefs = useRef<Map<string, HTMLDivElement>>(new Map());
 
-  const fetchEntries = useCallback(async (currentCursor: typeof cursor) => {
+  const fetchEntries = useCallback(async (currentCursor: string | null) => {
     try {
       setIsLoading(true);
+      setHasError(false);
       let url = `/api/entries?name=${encodeURIComponent(name)}`;
       if (currentCursor) {
-        url += `&cursor_created_at=${currentCursor.created_at}&cursor_id=${currentCursor.id}`;
+        url += `&cursor=${currentCursor}`;
       }
 
       const response = await fetch(url);
+      if (!response.ok) throw new Error(`Request failed: ${response.status}`);
       const data = await response.json();
 
-      if (data.entries) {
-        setEntries(prev => currentCursor ? [...prev, ...data.entries] : data.entries);
-        setCursor(data.nextCursor);
-        setHasMore(!!data.nextCursor);
-      }
+      setEntries(prev => currentCursor ? [...prev, ...data.entries] : data.entries);
+      setCursor(data.nextCursor);
+      setHasMore(!!data.nextCursor);
     } catch (error) {
       console.error('Failed to fetch entries:', error);
+      setHasError(true);
+      setHasMore(false); // stop the infinite scroll from retrying in a loop
     } finally {
       setIsLoading(false);
     }
@@ -134,10 +133,13 @@ export default function NameSearchPage() {
             </div>
           </div>
           <h1 className="text-4xl md:text-5xl font-bold italic tracking-tighter leading-none text-foreground font-serif">
-            {decodedName}
+            {name}
           </h1>
           <p className="text-[10px] font-serif text-gray-400 uppercase tracking-[0.3em]">
             Saved Moments
+          </p>
+          <p className="text-xs font-serif text-gray-500">
+            Anyone can search any name. Letters here are public and permanent.
           </p>
         </div>
 
@@ -187,12 +189,12 @@ export default function NameSearchPage() {
                     </div>
                   )}
 
-                  <div className="pt-3 border-t border-accent/5 flex items-center justify-between mt-auto">
+                  <div className="pt-3 border-t border-accent/5 flex items-center justify-between gap-3 mt-auto">
                     <div className="flex items-center gap-2 text-xs font-serif text-gray-500">
                       <Calendar className="w-3.5 h-3.5" />
                       <span className="font-serif whitespace-nowrap">
                         {new Date(entry.created_at).toLocaleDateString('en-US', {
-                          month: 'long',
+                          month: 'short',
                           day: 'numeric',
                           year: 'numeric'
                         })}
@@ -225,7 +227,19 @@ export default function NameSearchPage() {
             </div>
           )}
 
-          {!isLoading && entries.length === 0 && (
+          {!isLoading && hasError && (
+            <div role="alert" className="text-center py-12 space-y-4">
+              <p className="text-sm font-serif text-gray-500">We couldn&apos;t load these letters.</p>
+              <Button
+                variant="outline"
+                onClick={() => fetchEntries(entries.length > 0 ? cursor : null)}
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+
+          {!isLoading && !hasError && entries.length === 0 && (
             <div className="text-center py-24 bg-paper-texture border border-dashed border-accent/10 space-y-8 rounded-md">
               <Mail className="mx-auto h-16 w-16 text-accent/20 -rotate-12" />
               <div className="space-y-2">
@@ -240,7 +254,7 @@ export default function NameSearchPage() {
             </div>
           )}
 
-          {!hasMore && entries.length > 0 && (
+          {!hasMore && !hasError && entries.length > 0 && (
             <div className="flex flex-col items-center py-12 space-y-4">
               <div className="w-px h-8 bg-amber-300/30 dark:bg-amber-700/30"></div>
               <p className="text-[8px] font-serif text-gray-400 uppercase tracking-[0.5em]">End of Archive</p>

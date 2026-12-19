@@ -4,11 +4,9 @@ import { useState, useEffect } from 'react';
 import { Skeleton } from './ui/Skeleton';
 import { Button } from './ui/Button';
 import { Heart } from 'lucide-react';
+import type { Quote } from '@/lib/quotes';
 
-export interface Quote {
-  text: string;
-  character: string;
-}
+export type { Quote };
 
 interface QuoteSelectorProps {
   tmdbId: number;

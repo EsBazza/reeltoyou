@@ -5,7 +5,7 @@ import MovieSearch from '@/components/MovieSearch';
 import QuoteSelector, { Quote } from '@/components/QuoteSelector';
 import ClipSelector from '@/components/ClipSelector';
 import EntryForm from '@/components/EntryForm';
-import { Movie, getTMDBImageUrl } from '@/lib/tmdb';
+import type { Movie } from '@/lib/tmdb';
 import { CheckCircle2, Share2, Copy, ArrowRight, Mail, Heart, RefreshCcw } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
@@ -76,12 +76,10 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           recipient_name: formData.recipientName,
-          movie_title: selectedMovie.title,
           tmdb_id: selectedMovie.id,
           quote_text: selectedQuote.text,
           character_name: selectedQuote.character,
           dedication: formData.dedication,
-          poster_url: getTMDBImageUrl(selectedMovie.poster_path, 'w342'),
           gif_url: selectedClip || '',
         }),
       });
@@ -145,7 +143,7 @@ export default function Home() {
           </div>
 
           <div className="p-8 bg-paper-texture border border-amber-100 dark:border-amber-900/20 space-y-6 relative overflow-hidden rounded-md shadow-2xl">
-            <p className="text-[10px] font-serif text-gray-400 uppercase tracking-[0.3em]">Your Secret Link</p>
+            <p className="text-[10px] font-serif text-gray-400 uppercase tracking-[0.3em]">Your Link</p>
             <div className="flex items-center space-x-2 bg-secondary/50 border border-accent/10 p-3 text-left overflow-hidden rounded-sm">
               <span className="flex-1 text-[10px] font-mono text-gray-600 truncate">{shareUrl}</span>
               <button onClick={copyToClipboard} className="p-2 hover:text-accent transition-colors flex-shrink-0">
@@ -248,6 +246,9 @@ export default function Home() {
               <h2 className="text-2xl font-serif font-bold italic tracking-tighter text-foreground">Search the Archive</h2>
               <p className="text-[10px] font-serif text-gray-400 uppercase tracking-widest leading-loose">
                 Type a name to retrieve all moments<br />addressed to them.
+              </p>
+              <p className="text-xs font-serif text-gray-500">
+                Anyone can search any name. Letters are public and permanent.
               </p>
             </div>
             
