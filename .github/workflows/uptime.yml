@@ -1,0 +1,17 @@
+# Asks the live site for a name, which needs both the site and the database.
+# When it fails, GitHub emails whoever last changed this schedule.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors --output /dev/null 'https://reeltoyou.vercel.app/api/entries?name=uptime-check'
