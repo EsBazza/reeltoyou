@@ -9,6 +9,8 @@ export interface Entry {
   character_name: string | null;
   dedication: string | null;
   poster_url: string | null;
+  backdrop_url: string | null;
   gif_url: string | null;
+  has_sound: boolean;
   created_at: string;
 }

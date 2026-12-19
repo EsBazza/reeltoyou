@@ -7,7 +7,8 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "quotes:fill": "node --env-file-if-exists=.env.local scripts/fill-quotes.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

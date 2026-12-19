@@ -16,7 +16,7 @@ export function hashIp(request: NextRequest, scope: string): string {
 /** Fixed-window limit. Counts this request and returns false once the window is over the limit. */
 export async function allowRequest(
   request: NextRequest,
-  action: 'create' | 'report',
+  action: 'create' | 'report' | 'quotes',
   limit: number,
   windowSeconds: number
 ): Promise<boolean> {

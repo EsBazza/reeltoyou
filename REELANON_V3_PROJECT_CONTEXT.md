@@ -10,9 +10,9 @@ name, as a permanent public message. No accounts, no login.
 
 **Flow:**
 1. Search for a movie (TMDb)
-2. Pick a curated quote, or write a custom one if the movie isn't in the
-   curated set
-3. (Optional) attach a short clip via KLIPY
+2. Pick a line (curated ones first, then Wikiquote), or write your own
+3. Pick a still from the movie (TMDb; the main one is already chosen), or swap
+   it for a KLIPY clip. A clip is only suggested when it closely matches the line
 4. Write a short dedication
 5. Type a recipient's name
 6. Submit — the entry is stored permanently and the sender gets a direct
@@ -34,18 +34,20 @@ self-destruct.** That has real implications for moderation (see §7).
 |---|---|
 | Frontend/Backend | Next.js 15, App Router, TypeScript, Tailwind CSS |
 | Database | Neon (Postgres), through `pg` — primary, persistent store |
-| Movie search/posters | TMDb API |
-| Clips | KLIPY Clips API |
+| Movie search, posters, stills | TMDb API (free for non-commercial use only; keep the logo and notice in the footer) |
+| Clips | KLIPY: clips (with sound) and GIFs (silent scenes) |
 | Rate limiting | Fixed-window counters in the `rate_limits` table (Neon) |
-| Curated quotes | Static `data/quotes.json`, bundled with the app |
+| Quotes | Curated `src/data/quotes.json`, then Wikiquote, saved in `movie_quotes` |
 | Profanity check | `obscenity` (TypeScript-first, actively maintained) — used server-side on dedication, custom quote text, and recipient name at submit time |
 | Slugs | `nanoid(8)` |
 | Hosting | Vercel |
 
 **Do not introduce:** user accounts/auth, a second database, OpenSubtitles,
-email/Resend, cron jobs, or any third-party "movie quotes" API as a runtime
-dependency (curated quotes are static and hand-picked — see the existing
-`data/quotes.json` from the previous build, which can be reused as-is).
+email/Resend, cron jobs, or any other "movie quotes" API. Wikiquote is the one
+exception: each movie is looked up once and saved (90 days, or 14 if nothing was
+found), and curated lines still work when it is down. Its text is CC BY-SA, so
+keep the credit under the list. It has almost no Filipino films; those lines need
+to be added to `src/data/quotes.json` by hand, never from memory.
 
 ---
 
@@ -53,7 +55,7 @@ dependency (curated quotes are static and hand-picked — see the existing
 
 The schema lives in `db/migrations/`. Run `npm run db:migrate` to apply it.
 The `entries` table looks like this; `reports` (one row per reporter per
-entry) and `rate_limits` sit next to it.
+entry), `rate_limits` and `movie_quotes` (saved Wikiquote lines) sit next to it.
 
 ```sql
 create table entries (
@@ -68,6 +70,8 @@ create table entries (
   dedication text,
   gif_url text,
   poster_url text,
+  backdrop_url text,                     -- the chosen still, shown when there is no clip
+  has_sound boolean not null default false,
   created_at timestamptz default now(),
   is_hidden boolean default false,
   report_count integer default 0
@@ -99,12 +103,14 @@ moderation fields.
 
 | Route | Method | Purpose |
 |---|---|---|
-| `/` | — | create flow: search → quote → clip → dedication → recipient name |
+| `/` | — | create flow: movie → line → scene → recipient name and dedication |
+| `/name` | — | search for a name |
 | `/name/[name]` | — | paginated feed of entries where `recipient_name_key` matches |
 | `/entry/[slug]` | — | direct view of a single entry (the share link) |
 | `/api/search?q=` | GET | TMDb proxy |
-| `/api/quotes?tmdb_id=` | GET | curated quote lookup from `data/quotes.json` |
-| `/api/clips?q=` | GET | KLIPY proxy |
+| `/api/quotes?tmdb_id=` | GET | curated and Wikiquote lines, with the source to credit |
+| `/api/stills?tmdb_id=` | GET | textless TMDb stills, main one first |
+| `/api/clips?kind=line\|scenes&q=` | GET | KLIPY proxy |
 | `/api/create` | POST | rate-limited, profanity-checked, sanitized → inserts into `entries`, returns `slug` |
 | `/api/entries?name=&cursor=` | GET | keyset-paginated feed for `/name/[name]` |
 | `/api/report` | POST | counts one report per person on a slug; auto-sets `is_hidden = true` past a threshold (e.g. 3) |
@@ -124,6 +130,7 @@ KLIPY_API_KEY=
 DATABASE_URL=            # pooled (-pooler host), used by the app
 DATABASE_URL_UNPOOLED=   # direct, used by npm run db:migrate
 IP_HASH_SALT=            # any long random string
+WIKIQUOTE_CONTACT=       # optional, sent to Wikiquote with each request
 
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```

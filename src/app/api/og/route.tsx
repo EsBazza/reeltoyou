@@ -1,111 +1,49 @@
 import { ImageResponse } from 'next/og';
 import { getEntryBySlug } from '@/lib/entries';
 
+const SIZE = { width: 1200, height: 630 };
+const MAX_QUOTE = 120;
+
 export async function GET(request: Request) {
+  const slug = new URL(request.url).searchParams.get('slug');
+  if (!slug) return new Response('Slug is required', { status: 400 });
+
   try {
-    const { searchParams } = new URL(request.url);
-    const slug = searchParams.get('slug');
-
-    if (!slug) {
-      return new Response('Slug is required', { status: 400 });
-    }
-
     const entry = await getEntryBySlug(slug);
 
     if (!entry) {
-      // Fallback brand image
       return new ImageResponse(
         (
-          <div
-            style={{
-              height: '100%',
-              width: '100%',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: '#fdfaf6',
-              color: '#3d3a35',
-              fontFamily: 'sans-serif',
-            }}
-          >
-            <div style={{ fontSize: 60, fontWeight: 'bold', fontStyle: 'italic', marginBottom: 20, color: '#f5b042' }}>Reel To You</div>
-            <div style={{ fontSize: 24, letterSpacing: '0.3em', color: '#e8e1d5' }}>A TIME CAPSULE OF MOVIE MOMENTS</div>
+          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#000', color: '#fff' }}>
+            <div style={{ fontSize: 80 }}>Reel To You</div>
+            <div style={{ fontSize: 34, marginTop: 20, color: '#ffe27a' }}>Say it with a movie line</div>
           </div>
         ),
-        { width: 1200, height: 630 }
+        SIZE
       );
     }
 
-    const truncatedQuote = entry.quote_text.length > 120 
-      ? entry.quote_text.slice(0, 120) + '...' 
-      : entry.quote_text;
+    const quote = entry.quote_text.length > MAX_QUOTE ? `${entry.quote_text.slice(0, MAX_QUOTE).trimEnd()}…` : entry.quote_text;
+    const still = entry.backdrop_url ?? entry.poster_url;
 
     return new ImageResponse(
       (
-        <div
-          style={{
-            height: '100%',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'row',
-            backgroundColor: '#fdfaf6',
-            color: '#3d3a35',
-            fontFamily: 'serif',
-            padding: '60px',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          {entry.poster_url && (
+        <div style={{ width: '100%', height: '100%', display: 'flex', background: '#000', color: '#fff' }}>
+          {still && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={entry.poster_url}
-              alt={entry.movie_title}
-              style={{
-                width: '280px',
-                height: '420px',
-                objectFit: 'cover',
-                marginRight: '60px',
-                borderRadius: '12px',
-                boxShadow: '0 20px 40px -10px rgba(0,0,0,0.2)',
-              }}
-            />
+            <img src={still} alt="" width={1200} height={630} style={{ position: 'absolute', top: 0, left: 0, objectFit: entry.backdrop_url ? 'cover' : 'contain' }} />
           )}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              flex: 1,
-              justifyContent: 'center',
-            }}
-          >
-            <div style={{ fontSize: 20, color: '#f5b042', marginBottom: 15, fontWeight: 'bold', letterSpacing: '0.2em' }}>
-              A MOMENT FOR YOU
-            </div>
-            <div style={{ fontSize: 44, fontStyle: 'italic', marginBottom: 35, lineHeight: 1.3, color: '#3d3a35' }}>
-              {`"${truncatedQuote}"`}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <div style={{ fontSize: 28, fontWeight: 'bold', color: '#3d3a35', marginBottom: 8 }}>
-                {entry.movie_title.toUpperCase()}
-              </div>
-              <div style={{ fontSize: 20, color: '#f5b042', letterSpacing: '0.1em', fontWeight: 'bold' }}>
-                {`FOR: ${entry.recipient_name.toUpperCase()}`}
-              </div>
-            </div>
+          <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'linear-gradient(to bottom, rgba(0,0,0,0.15) 25%, rgba(0,0,0,0.92) 80%)' }} />
+          <div style={{ position: 'absolute', left: 70, right: 70, bottom: 50, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+            <div style={{ fontSize: quote.length > 70 ? 44 : 56, lineHeight: 1.25, color: '#ffe27a' }}>{quote}</div>
+            <div style={{ fontSize: 30, marginTop: 24 }}>{`For ${entry.recipient_name}, from ${entry.movie_title}`}</div>
           </div>
         </div>
       ),
-      {
-        width: 1200,
-        height: 630,
-      }
+      SIZE
     );
-  } catch (err) {
-    console.error('OG Image Generation Error:', err);
-    return new Response(`Failed to generate the image`, {
-      status: 500,
-    });
+  } catch (error) {
+    console.error('OG Image Generation Error:', error);
+    return new Response('Failed to generate the image', { status: 500 });
   }
 }

@@ -3,7 +3,7 @@ import { getDb } from './db';
 import type { Entry } from './types';
 
 const PUBLIC_COLUMNS = `id, slug, recipient_name, recipient_name_key, movie_title, quote_text,
-  character_name, dedication, poster_url, gif_url, created_at`;
+  character_name, dedication, poster_url, backdrop_url, gif_url, has_sound, created_at`;
 
 export const PAGE_SIZE = 10;
 const REPORTS_TO_HIDE = 3;
@@ -51,17 +51,20 @@ export interface NewEntry {
   character_name: string | null;
   dedication: string | null;
   poster_url: string | null;
+  backdrop_url: string | null;
   gif_url: string | null;
+  has_sound: boolean;
 }
 
 export async function insertEntry(entry: NewEntry): Promise<void> {
   await getDb().query(
     `insert into entries (slug, recipient_name, recipient_name_key, movie_title, tmdb_id,
-       quote_text, character_name, dedication, poster_url, gif_url)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+       quote_text, character_name, dedication, poster_url, backdrop_url, gif_url, has_sound)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
     [
       entry.slug, entry.recipient_name, entry.recipient_name_key, entry.movie_title, entry.tmdb_id,
-      entry.quote_text, entry.character_name, entry.dedication, entry.poster_url, entry.gif_url,
+      entry.quote_text, entry.character_name, entry.dedication, entry.poster_url,
+      entry.backdrop_url, entry.gif_url, entry.has_sound,
     ]
   );
 }

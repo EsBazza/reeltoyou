@@ -9,6 +9,11 @@ const matcher = new RegExpMatcher({
   ...englishRecommendedTransformers,
 });
 
+/** True when the text passes the profanity filter. */
+export function isClean(text: string): boolean {
+  return !matcher.hasMatch(text);
+}
+
 /** Drops control characters (Postgres rejects NUL), trims, and collapses whitespace. */
 export function normalizeText(text: string): string {
   return text.replace(/[\p{Cc}\s]+/gu, ' ').trim();
@@ -25,7 +30,7 @@ export function validateAndNormalize(text: string, label: string): string {
     throw new Error(`${label} cannot be empty.`);
   }
 
-  if (matcher.hasMatch(normalized)) {
+  if (!isClean(normalized)) {
     throw new Error(`${label} contains inappropriate language.`);
   }
 

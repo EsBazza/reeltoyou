@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { insertEntry } from '@/lib/entries';
 import { getCuratedQuotes } from '@/lib/quotes';
 import { allowRequest } from '@/lib/ratelimit';
-import { getMovie, getTMDBImageUrl } from '@/lib/tmdb';
+import { getMovie, getStills, getTMDBImageUrl, type Movie } from '@/lib/tmdb';
 import { generateRecipientKey, isKlipyUrl, normalizeText, validateAndNormalize } from '@/lib/validation';
 
 const MAX_CUSTOM_QUOTE = 200;
@@ -15,11 +15,20 @@ const createSchema = z.object({
   quote_text: z.string().min(1).max(500),
   character_name: z.string().max(50).optional(),
   dedication: z.string().max(200).optional(),
+  still_path: z.string().max(100).optional(),
   gif_url: z.string().max(500).refine(isKlipyUrl).optional().or(z.literal('')),
+  has_sound: z.boolean().optional(),
 });
 
 function badRequest(error: string) {
   return NextResponse.json({ error }, { status: 400 });
+}
+
+/** The chosen still if it belongs to this movie, otherwise the movie's main one. */
+async function pickStill(movie: Movie, path?: string): Promise<string | null> {
+  if (!path || path === movie.backdrop_path) return movie.backdrop_path;
+  const stills = await getStills(movie.id).catch((): string[] => []);
+  return stills.includes(path) ? path : movie.backdrop_path;
 }
 
 export async function POST(request: NextRequest) {
@@ -68,7 +77,9 @@ export async function POST(request: NextRequest) {
       character_name: character,
       dedication,
       poster_url: getTMDBImageUrl(movie.poster_path, 'w342'),
+      backdrop_url: getTMDBImageUrl(await pickStill(movie, data.still_path), 'w780'),
       gif_url: data.gif_url || null,
+      has_sound: Boolean(data.gif_url && data.has_sound),
     });
 
     return NextResponse.json({ slug });

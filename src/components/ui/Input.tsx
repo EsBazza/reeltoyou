@@ -1,34 +1,11 @@
 import { forwardRef } from 'react';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { cn } from '@/lib/cn';
 
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+/** Text stays at 16px: anything smaller makes iPhones zoom in on focus. */
+export const fieldStyles =
+  'w-full min-h-12 rounded-xl border border-line bg-paper px-4 py-3 text-base text-foreground placeholder:text-muted focus:border-accent focus:outline-2 focus:outline-accent';
 
-export type InputProps = React.InputHTMLAttributes<HTMLInputElement>;
-
-const Input = forwardRef<HTMLInputElement, InputProps>(({ className, onFocus, ...props }, ref) => {
-  const handleFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    // Delayed scroll to allow keyboard to open and viewport to resize
-    setTimeout(() => {
-      e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 250);
-    if (onFocus) onFocus(e);
-  };
-
-  return (
-    <input
-      ref={ref}
-      onFocus={handleFocus}
-      className={cn(
-        'w-full bg-paper border-2 border-accent/10 px-4 py-3 text-sm focus:border-accent outline-none transition-all placeholder:text-gray-400 min-h-[44px] rounded-md focus:marquee-glow',
-        className
-      )}
-      {...props}
-    />
-  );
-});
+export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
+  ({ className, ...props }, ref) => <input ref={ref} className={cn(fieldStyles, className)} {...props} />
+);
 Input.displayName = 'Input';
-
-export { Input };
